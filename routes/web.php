@@ -5,11 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect()->route('login');
-})->middleware('guest');
-
-Route::get('/', function () {
-    return redirect()->route('dashboard');
-})->middleware('auth');
+});
 
 Route::get('/dashboard', function () {
     return view('dashboard');

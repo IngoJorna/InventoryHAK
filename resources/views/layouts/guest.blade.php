@@ -7,23 +7,26 @@
 
         <title>{{ config('app.name', 'Laravel') }}</title>
 
-        <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
-        <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans text-app-text antialiased bg-app-bg-dark">
+    <body class="font-sans text-app-text antialiased bg-app-dark">
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 px-4">
-            <div class="mb-6">
-                <a href="/" class="flex items-center justify-center">
-                    <x-application-logo class="w-16 h-16 sm:w-20 sm:h-20 fill-current text-app-accent" />
+            <div class="mb-8">
+                <a href="/" class="block">
+                    <img src="{{ asset('images/InventoryHAKlogo.png') }}" 
+                         alt="InventoryHAK Logo" 
+                         class="w-24 h-24 sm:w-32 sm:h-32 mx-auto hover:scale-105 transition-transform duration-200"
+                         style="image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges;">
                 </a>
             </div>
 
-            <div class="w-full sm:max-w-md bg-app-bg-light shadow-2xl overflow-hidden rounded-xl p-6 sm:p-8">
-                {{ $slot }}
+            <div class="w-full sm:max-w-md bg-app-gray shadow-2xl overflow-hidden rounded-2xl border border-app-gray-border backdrop-blur-sm">
+                <div class="px-8 py-10">
+                    {{ $slot }}
+                </div>
             </div>
         </div>
     </body>

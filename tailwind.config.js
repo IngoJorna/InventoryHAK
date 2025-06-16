@@ -15,17 +15,15 @@ export default {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
             colors: {
-                // Global color scheme
-                'app': {
-                    'bg-dark': '#1f2937',        // Dark gray background
-                    'bg-light': '#374151',       // Lighter gray for components
-                    'bg-lighter': '#4b5563',     // Even lighter gray for sub-components
-                    'text': '#ffffff',           // White text
-                    'text-muted': '#d1d5db',     // Muted white text
-                    'accent': '#fbbf24',         // Yellow accent
-                    'accent-hover': '#f59e0b',   // Darker yellow for hover
-                    'accent-dark': '#d97706',    // Even darker yellow for active states
-                }
+                'app-dark': '#0a0a0a',        // main background
+                'app-gray': '#1a1a1a',        // card/container background
+                'app-gray-light': '#2a2a2a',  // input backgrounds
+                'app-gray-border': '#3a3a3a', // borders and dividers
+                'app-text': '#f5f5f5',        // primary text
+                'app-text-muted': '#a0a0a0',  // secondary text
+                'app-accent': '#fbbf24',      // primary accent
+                'app-accent-dark': '#f59e0b', // hover states
+                'app-accent-light': '#fde047', // subtle highlights
             },
         },
     },
