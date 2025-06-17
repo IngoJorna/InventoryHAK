@@ -15,5 +15,9 @@ class DatabaseSeeder extends Seeder
             'email' => 'hedzer@mail.com',
             'password' => Hash::make('password123'),
         ]);
+
+        $this->call([
+            InventoryItemSeeder::class,
+        ]);
     }
 }

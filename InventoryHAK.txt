@@ -1,0 +1,23 @@
+InventoryHAK
+
+Name: name
+Image: path
+Category: A/V, General, Power, 
+Type: Cable, Device, Accessory
+Location: Dropdown option CRUD
+Amount: amount
+Description:
+Connected Items: idlist
+
+Save color scheme as wine app with editable colors in code
+
+Cards as tech items
+
+Figma design
+
+Decide on what field to filter (none, category, type or location)
+
+Connected Items only shown on details page
+
+Description gets cut off by … if too long on index page
+
