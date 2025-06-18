@@ -109,4 +109,15 @@ class InventoryController extends Controller
 
         return response()->json($item);
     }
+
+    public function destroy(InventoryItem $item)
+    {
+        if ($item->picture && Storage::disk('public')->exists($item->picture)) {
+            Storage::disk('public')->delete($item->picture);
+        }
+
+        $item->delete();
+
+        return response()->json(['message' => 'Item deleted successfully']);
+    }
 }

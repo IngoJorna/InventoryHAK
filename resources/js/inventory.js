@@ -11,6 +11,7 @@ function inventoryApp(initialItems = []) {
         },
         showCreateModal: false,
         showEditModal: false,
+        showDetailModal: false,
         showSettingsModal: false,
         settings: {
             categories: ['A/V', 'General', 'Power'],
@@ -31,6 +32,7 @@ function inventoryApp(initialItems = []) {
         editingItem: {
             linkedItemIds: []
         },
+        viewingItem: {},
 
         init() {
             this.filteredItems = this.items;
@@ -202,6 +204,43 @@ function inventoryApp(initialItems = []) {
                 }
             } catch (error) {
                 console.error('Error updating item:', error);
+            }
+        },
+
+        viewItem(item) {
+            this.viewingItem = item;
+            this.showDetailModal = true;
+        },
+
+        openLinkedItem(linkedItem) {
+            this.viewingItem = linkedItem;
+            this.showDetailModal = true;
+        },
+
+        async deleteItem(item) {
+            if (!confirm('Are you sure you want to delete this item?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/inventory/${item.id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const index = this.items.findIndex(i => i.id === item.id);
+                    if (index !== -1) {
+                        this.items.splice(index, 1);
+                        this.filterItems();
+                    }
+                    this.showDetailModal = false;
+                }
+            } catch (error) {
+                console.error('Error deleting item:', error);
             }
         }
     }

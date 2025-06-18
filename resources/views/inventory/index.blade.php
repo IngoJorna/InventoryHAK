@@ -56,10 +56,11 @@
                  x-transition:enter-end="opacity-100 scale-100"
                  class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
                 <template x-for="item in filteredItems" :key="item.id">
-                    <div class="bg-app-gray rounded-lg shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-1"
+                    <div class="bg-app-gray rounded-lg shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 cursor-pointer"
                          x-transition:enter="transition ease-out duration-200"
                          x-transition:enter-start="opacity-0 translate-y-4"
-                         x-transition:enter-end="opacity-100 translate-y-0">
+                         x-transition:enter-end="opacity-100 translate-y-0"
+                         @click="viewItem(item)">
                         <!-- Image Container -->
                         <div class="aspect-w-16 aspect-h-12 bg-app-gray-light relative group">
                             <template x-if="item.picture">
@@ -106,7 +107,7 @@
                                 <template x-if="item.linked_items && item.linked_items.length > 0">
                                     <div class="flex flex-wrap gap-1">
                                         <template x-for="(linkedItem, index) in item.linked_items.slice(0, 3)" :key="index">
-                                            <span class="inline-block bg-app-gray-border text-app-text text-xs px-2 py-1 rounded transition-all duration-200 hover:bg-app-accent hover:text-app-dark" x-text="linkedItem.name"></span>
+                                            <span class="inline-block bg-app-gray-border text-app-text text-xs px-2 py-1 rounded transition-all duration-200 hover:bg-app-accent hover:text-app-dark cursor-pointer" x-text="linkedItem.name" @click.stop="openLinkedItem(linkedItem)"></span>
                                         </template>
                                         <template x-if="item.linked_items.length > 3">
                                             <span class="inline-block bg-app-accent text-app-dark text-xs px-2 py-1 rounded" x-text="'+' + (item.linked_items.length - 3) + ' more'"></span>
@@ -117,11 +118,6 @@
                                     <span class="text-app-text-muted text-xs">-</span>
                                 </template>
                             </div>
-                            
-                            <!-- Edit Button -->
-                            <button @click="editItem(item)" class="block w-full bg-app-accent hover:bg-app-accent-dark text-app-dark text-center font-medium py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-105">
-                                Edit Item
-                            </button>
                         </div>
                     </div>
                 </template>
@@ -472,6 +468,117 @@
                             </button>
                             <button type="button" @click="saveSettings()" class="bg-app-accent hover:bg-app-accent-dark text-app-dark font-medium py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-105">
                                 Save Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detail Modal -->
+        <div x-show="showDetailModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+            <div class="flex items-center justify-center min-h-screen p-4">
+                <div x-show="showDetailModal" 
+                     x-transition:enter="ease-out duration-300" 
+                     x-transition:enter-start="opacity-0" 
+                     x-transition:enter-end="opacity-100" 
+                     x-transition:leave="ease-in duration-200" 
+                     x-transition:leave-start="opacity-100" 
+                     x-transition:leave-end="opacity-0" 
+                     class="fixed inset-0 transition-opacity" 
+                     @click="showDetailModal = false">
+                    <div class="absolute inset-0 bg-black opacity-75"></div>
+                </div>
+
+                <div x-show="showDetailModal" 
+                     x-transition:enter="ease-out duration-300" 
+                     x-transition:enter-start="opacity-0 scale-95" 
+                     x-transition:enter-end="opacity-100 scale-100" 
+                     x-transition:leave="ease-in duration-200" 
+                     x-transition:leave-start="opacity-100 scale-100" 
+                     x-transition:leave-end="opacity-0 scale-95" 
+                     class="bg-app-gray rounded-lg text-left overflow-hidden shadow-xl transform transition-all max-w-3xl w-full">
+                    <div class="bg-app-gray px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-xl leading-6 font-semibold text-app-text" x-text="viewingItem.name"></h3>
+                            <button @click="showDetailModal = false" class="text-app-text-muted hover:text-app-text transition-colors duration-200">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Image -->
+                            <div class="aspect-w-16 aspect-h-12 bg-app-gray-light rounded-lg overflow-hidden">
+                                <template x-if="viewingItem.picture">
+                                    <img :src="viewingItem.picture?.startsWith('http') ? viewingItem.picture : '/storage/' + viewingItem.picture" 
+                                         :alt="viewingItem.name"
+                                         class="w-full h-64 object-cover">
+                                </template>
+                                <template x-if="!viewingItem.picture">
+                                    <div class="w-full h-64 flex items-center justify-center">
+                                        <svg class="w-20 h-20 text-app-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                        </svg>
+                                    </div>
+                                </template>
+                            </div>
+                            
+                            <!-- Details -->
+                            <div class="space-y-4">
+                                <!-- Tags -->
+                                <div>
+                                    <p class="text-app-text-muted text-sm mb-2">Categories:</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-app-gray-border text-app-text" x-text="viewingItem.category"></span>
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-app-gray-border text-app-text" x-text="viewingItem.type"></span>
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-app-gray-border text-app-text" x-text="viewingItem.location"></span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Amount -->
+                                <div>
+                                    <p class="text-app-text-muted text-sm">Amount:</p>
+                                    <p class="text-app-accent font-semibold text-lg" x-text="viewingItem.amount"></p>
+                                </div>
+                                
+                                <!-- Description -->
+                                <div>
+                                    <p class="text-app-text-muted text-sm mb-2">Description:</p>
+                                    <p class="text-app-text" x-text="viewingItem.description || 'No description available'"></p>
+                                </div>
+                                
+                                <!-- Linked Items -->
+                                <div>
+                                    <p class="text-app-text-muted text-sm mb-2">Linked Items:</p>
+                                    <template x-if="viewingItem.linked_items && viewingItem.linked_items.length > 0">
+                                        <div class="flex flex-wrap gap-2">
+                                            <template x-for="linkedItem in viewingItem.linked_items" :key="linkedItem.id">
+                                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-app-accent text-app-dark cursor-pointer hover:bg-app-accent-dark transition-colors duration-200" 
+                                                      x-text="linkedItem.name" 
+                                                      @click="openLinkedItem(linkedItem)"></span>
+                                            </template>
+                                        </div>
+                                    </template>
+                                    <template x-if="!viewingItem.linked_items || viewingItem.linked_items.length === 0">
+                                        <p class="text-app-text-muted text-sm">No linked items</p>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="mt-8 flex justify-end space-x-3">
+                            <button @click="deleteItem(viewingItem)" class="p-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-all duration-200" title="Delete Item">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                            <button @click="editItem(viewingItem); showDetailModal = false" class="p-2 text-app-accent hover:text-app-accent-dark hover:bg-app-accent/10 rounded-lg transition-all duration-200" title="Edit Item">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
                             </button>
                         </div>
                     </div>
